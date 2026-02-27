@@ -1,0 +1,26 @@
+<div class="simulator-page">
+  <header class="page-header">
+    <span class="header-title">Maple Royals</span>
+    <span class="header-subtitle">Scroll Simulator</span>
+  </header>
+
+  <div class="simulator-layout">
+    <!-- Left column: setup + item card -->
+    <div class="left-col">
+      <app-equipment-setup />
+
+      @if (equipment()) {
+        <app-equipment-card [equipment]="equipment()!" />
+      }
+    </div>
+
+    <!-- Right column: controls + history -->
+    <div class="right-col">
+      <app-scroll-controls />
+
+      @if (equipment()) {
+        <app-scroll-history />
+      }
+    </div>
+  </div>
+</div>

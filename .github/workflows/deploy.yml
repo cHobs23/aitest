@@ -1,0 +1,47 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+# Allow the workflow to write to the repo (needed to push to gh-pages branch).
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mankey-app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: mankey-app
+
+      - name: Build
+        # base-href must match the GitHub Pages URL path: /<repo-name>/
+        run: npm run build -- --base-href /aitest/
+        working-directory: mankey-app
+
+      # GitHub Pages serves a 404 page for any URL it doesn't recognise.
+      # Copying index.html as 404.html makes the Angular router handle those
+      # URLs instead of showing GitHub's default 404 page.
+      - name: Copy index.html to 404.html
+        run: cp dist/mankey-app/browser/index.html dist/mankey-app/browser/404.html
+        working-directory: mankey-app
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: mankey-app/dist/mankey-app/browser

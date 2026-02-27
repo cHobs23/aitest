@@ -1,0 +1,40 @@
+<div class="item-card">
+  <div class="item-header">
+    <span class="item-name">{{ equipment().name }}</span>
+    <span class="item-slot">{{ slotLabels[equipment().slot] }}</span>
+  </div>
+
+  <div class="item-divider"></div>
+
+  <div class="stats-list">
+    @for (entry of statEntries(); track entry[0]) {
+      <div class="stat-line" [class.stat-boosted]="getDelta(entry[0]) > 0" [class.stat-reduced]="getDelta(entry[0]) < 0">
+        <span class="stat-label">{{ statLabels[entry[0]] }}</span>
+        <span class="stat-value">
+          +{{ entry[1] }}
+          @if (getDelta(entry[0]) !== 0) {
+            <span class="stat-delta" [class.delta-pos]="getDelta(entry[0]) > 0" [class.delta-neg]="getDelta(entry[0]) < 0">
+              ({{ getDelta(entry[0]) > 0 ? '+' : '' }}{{ getDelta(entry[0]) }})
+            </span>
+          }
+        </span>
+      </div>
+    }
+  </div>
+
+  <div class="item-divider"></div>
+
+  <div class="slots-section">
+    <span class="slots-label">Upgrade Slots</span>
+    <div class="slot-pips">
+      @for (used of slotPips(); track $index) {
+        <span class="pip" [class.pip-used]="used" [class.pip-free]="!used">
+          {{ used ? '■' : '□' }}
+        </span>
+      }
+    </div>
+    <span class="slots-count">{{ equipment().totalSlots - equipment().usedSlots }} / {{ equipment().totalSlots }} remaining</span>
+  </div>
+
+  <button class="btn-reset" (click)="reset()">Reset Item</button>
+</div>

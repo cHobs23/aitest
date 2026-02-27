@@ -1,0 +1,48 @@
+<div class="history-panel">
+  <div class="history-header">
+    <h2 class="panel-title">Scroll History</h2>
+    @if (log().length > 0) {
+      <div class="history-stats">
+        <span class="hstat">
+          White: <strong>{{ whiteSuccesses() }}/{{ whiteAttempts() }}</strong>
+        </span>
+        <span class="hstat">
+          Chaos: <strong>{{ chaosAttempts() }}</strong>
+        </span>
+      </div>
+    }
+  </div>
+
+  @if (log().length === 0) {
+    <div class="empty-log">No scrolls used yet.</div>
+  } @else {
+    <div class="log-list">
+      @for (entry of log(); track entry.id) {
+        <div class="log-entry" [class.entry-success]="entry.result.success" [class.entry-fail]="!entry.result.success">
+          <div class="entry-left">
+            <span class="entry-icon">{{ entry.result.success ? '✓' : '✗' }}</span>
+            <div class="entry-info">
+              <span class="entry-type">
+                {{ entry.category === 'white' ? 'White Scroll' : 'Chaos Scroll' }}
+              </span>
+              @if (entry.result.success && hasMeaningfulChanges(entry)) {
+                <span class="entry-changes">{{ formatChanges(entry) }}</span>
+              } @else if (!entry.result.success) {
+                <span class="entry-changes entry-miss">
+                  {{ entry.category === 'white' ? 'Protected by White Scroll' : 'Scroll failed' }}
+                </span>
+              }
+            </div>
+          </div>
+          <div class="entry-right">
+            @if (entry.category === 'white') {
+              <span class="entry-slots">
+                {{ entry.totalSlots - entry.slotsAfter }} / {{ entry.totalSlots }}
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

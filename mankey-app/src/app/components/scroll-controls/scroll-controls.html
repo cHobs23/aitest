@@ -1,0 +1,163 @@
+<div class="controls-panel">
+  <h2 class="panel-title">Scroll Controls</h2>
+
+  <div class="tabs">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab() === 'white'"
+      (click)="setTab('white')"
+    >White Scroll</button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab() === 'chaos'"
+      (click)="setTab('chaos')"
+    >Chaos Scroll</button>
+  </div>
+
+  @if (!equipment()) {
+    <div class="no-equip-msg">Set up an item first.</div>
+  } @else {
+
+    <!-- WHITE SCROLL TAB -->
+    @if (activeTab() === 'white') {
+      <div class="tab-content">
+        <div class="scroll-info">
+          <div class="info-row">
+            <span class="info-label">Mechanic</span>
+            <span class="info-value">White Scroll (100%) + 10% Scroll</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Success rate</span>
+            <span class="info-value rate-highlight">10%</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">On fail</span>
+            <span class="info-value">White Scroll protects slot — no slot lost</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">On success</span>
+            <span class="info-value bonus-list">
+              @for (entry of bonusEntries(); track entry[0]) {
+                <span class="bonus-tag">+{{ entry[1] }} {{ statLabels[entry[0]] }}</span>
+              }
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Slots remaining</span>
+            <span class="info-value" [class.slots-warning]="slotsRemaining() <= 2">
+              {{ slotsRemaining() }} / {{ equipment()!.totalSlots }}
+            </span>
+          </div>
+        </div>
+
+        @if (resultVisible() && lastResult() && lastResult()!.category === 'white') {
+          <div class="result-banner" [class.result-success]="lastResult()!.success" [class.result-fail]="!lastResult()!.success">
+            @if (lastResult()!.success) {
+              <span class="result-icon">✓</span>
+              <span class="result-text">
+                SUCCESS — slot consumed
+                @for (entry of lastResultChanges(); track entry[0]) {
+                  &nbsp;+{{ entry[1] }} {{ statLabels[entry[0]] }}
+                }
+              </span>
+            } @else {
+              <span class="result-icon">✗</span>
+              <span class="result-text">FAILED — White Scroll protected the slot</span>
+            }
+          </div>
+        }
+
+        <button
+          class="btn-scroll btn-white"
+          (click)="attemptWhiteScroll()"
+          [disabled]="isFull()"
+        >
+          {{ isFull() ? 'No Slots Remaining' : 'Attempt White Scroll' }}
+        </button>
+      </div>
+    }
+
+    <!-- CHAOS TAB -->
+    @if (activeTab() === 'chaos') {
+      <div class="tab-content">
+        <div class="scroll-info">
+          <div class="info-row">
+            <span class="info-label">Mechanic</span>
+            <span class="info-value">Chaos Scroll of Goodness (60%)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Success rate</span>
+            <span class="info-value rate-highlight">60%</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Effect</span>
+            <span class="info-value">Each stat changes by −5 to +5 randomly (min 0)</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">On success</span>
+            <span class="info-value">Stats rerolled, slot consumed</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">On fail</span>
+            <span class="info-value">
+              {{ chaosUseWhiteScroll() ? 'White Scroll protects slot — no slot lost' : 'Slot consumed, no stat change' }}
+            </span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Slots remaining</span>
+            <span class="info-value" [class.slots-warning]="slotsRemaining() <= 2">
+              {{ slotsRemaining() }} / {{ equipment()!.totalSlots }}
+            </span>
+          </div>
+        </div>
+
+        <label class="ws-toggle">
+          <input
+            type="checkbox"
+            [checked]="chaosUseWhiteScroll()"
+            (change)="chaosUseWhiteScroll.set($any($event.target).checked)"
+          />
+          <span>Use White Scroll protection</span>
+        </label>
+
+        @if (resultVisible() && lastResult() && lastResult()!.category === 'chaos') {
+          <div class="result-banner" [class.result-success]="lastResult()!.success" [class.result-fail]="!lastResult()!.success">
+            @if (lastResult()!.success) {
+              <span class="result-icon">✓</span>
+              <div class="chaos-changes">
+                @for (entry of lastResultChanges(); track entry[0]) {
+                  <span
+                    class="chaos-stat"
+                    [class.chaos-pos]="entry[1] > 0"
+                    [class.chaos-neg]="entry[1] < 0"
+                    [class.chaos-zero]="entry[1] === 0"
+                  >
+                    {{ statLabels[entry[0]] }}: {{ formatDelta(entry[1]) }}
+                  </span>
+                }
+              </div>
+            } @else {
+              <span class="result-icon">✗</span>
+              <span class="result-text">
+                FAILED —
+                {{ lastResult()!.slotConsumed ? 'slot consumed' : 'White Scroll protected the slot' }}
+              </span>
+            }
+          </div>
+        }
+
+        <div class="chaos-warning">
+          Warning: Chaos can reduce stats. Use carefully.
+        </div>
+
+        <button
+          class="btn-scroll btn-chaos"
+          (click)="applyChaos()"
+          [disabled]="isFull()"
+        >
+          {{ isFull() ? 'No Slots Remaining' : 'Apply Chaos Scroll' }}
+        </button>
+      </div>
+    }
+  }
+</div>

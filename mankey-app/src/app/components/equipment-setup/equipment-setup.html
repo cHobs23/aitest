@@ -1,0 +1,64 @@
+<div class="setup-panel">
+  <h2 class="panel-title">Equipment Setup</h2>
+
+  <div class="form-group">
+    <label class="form-label">Slot Type</label>
+    <select
+      class="form-select"
+      [ngModel]="selectedSlot()"
+      (ngModelChange)="onSlotChange($event)"
+    >
+      @for (group of slotGroups; track group.label) {
+        <optgroup [label]="group.label">
+          @for (slot of group.slots; track slot) {
+            <option [value]="slot">{{ slotLabels[slot] }}</option>
+          }
+        </optgroup>
+      }
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Item Name</label>
+    <input
+      class="form-input"
+      type="text"
+      [ngModel]="itemName()"
+      (ngModelChange)="itemName.set($event)"
+      placeholder="e.g. Maple Soul Rohen"
+      maxlength="40"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Total Upgrade Slots</label>
+    <input
+      class="form-input slots-input"
+      type="number"
+      [ngModel]="totalSlots()"
+      (ngModelChange)="totalSlots.set(+$event)"
+      min="1"
+      max="15"
+    />
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Base Stats</label>
+    <div class="stats-grid">
+      @for (key of availableStats(); track key) {
+        <div class="stat-row">
+          <span class="stat-name">{{ statLabels[key] }}</span>
+          <input
+            class="form-input stat-input"
+            type="number"
+            [value]="getStatValue(key)"
+            (change)="setStatValue(key, $any($event.target).value)"
+            min="0"
+          />
+        </div>
+      }
+    </div>
+  </div>
+
+  <button class="btn-equip" (click)="equip()">Equip Item</button>
+</div>
